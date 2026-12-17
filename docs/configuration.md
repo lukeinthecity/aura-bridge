@@ -10,7 +10,7 @@ on localhost, seats `agent-1` / `agent-2` / `human`).
 | `stateUrl` | `http://127.0.0.1:8110/state.json` | JSON endpoint polled for seat states. Shape: `{"seats":[{"id":"...","state":"..."}]}`. |
 | `auraBase` | `http://127.0.0.1:27339/AuraSDK` | ASUS Aura Game SDK REST base. Rarely changes. |
 | `pollSeconds` | `20` | Seconds between state polls. |
-| `refreshSeconds` | `300` | Re-assert colors at least this often, even unchanged. |
+| `refreshSeconds` | `60` | Re-assert colors at least this often, even unchanged. Short on purpose: the bridge must be the sole writer, and a frequent re-assert wins back any zone another lighting effect touched. |
 | `stripSeat` | `agent-1` | Seat id shown on strip/fan devices. |
 | `motherboardSeat` | `agent-2` | Seat id shown on all other devices. |
 | `stripDevicePattern` | `Strip` | Regex matched against Aura device names to pick strip devices. |

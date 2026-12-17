@@ -37,8 +37,9 @@ it never invents state, and grey means "unknown," not "fine."
   when you post `asleep` (15%) and restores full brightness when you're
   awake, even inside quiet hours. With no presence posting, quiet hours
   (default 22:30–07:30) dim to 25% as the fallback.
-- **Change-only writes** — polls every 20 s, writes to the SDK only when
-  the signature changes, re-asserts every 5 minutes.
+- **Change-only writes, frequent re-assert** — polls every 20 s, writes
+  to the SDK when the signature changes, and re-asserts every 60 s so
+  the bridge stays the sole writer (see Lessons).
 - **Self-healing** — a stale SDK hold (acquire result 13) is released
   and re-acquired once; an unreachable state endpoint keeps the last
   color and logs sparsely instead of strobing.
@@ -51,6 +52,11 @@ it never invents state, and grey means "unknown," not "fine."
 
 1. Install Armoury Crate / Aura Sync and confirm the Aura Game SDK
    service answers at `http://127.0.0.1:27339/AuraSDK`.
+   Then make the bridge the sole writer: turn **off** Windows Dynamic
+   Lighting ambient lighting (Settings → Personalization → Dynamic
+   Lighting) and set Armoury Crate's own Aura effect to static/off —
+   otherwise both keep writing over the bridge (see Lessons and
+   [`docs/human-setup.md`](docs/human-setup.md)).
 2. Serve a state endpoint (shape below) — any agent board, script, or
    static file server that can emit the JSON.
 3. Copy `aura-bridge.config.example.json` to `aura-bridge.config.json`
@@ -97,7 +103,9 @@ brightness scales, and the color table. See
 - `install-aura-bridge.ps1` — idempotent Scheduled Task installer
 - `aura-bridge.config.example.json` — annotated-by-example config
 - `docs/configuration.md` — every config key
-- `docs/release-notes-v0.1.0.md` — release notes
+- `docs/human-setup.md` — hands-on setup, sole-writer checklist, troubleshooting
+- `AGENTS.md` — instructions for an agent installing/maintaining this
+- `docs/release-notes-v0.1.2.md` — latest release notes
 - `tests/` — config/JSON sanity checks
 
 ## Tests
@@ -118,6 +126,22 @@ README says so rather than pretending otherwise.
   than quiet hours; the clock is only the fallback.
 - **Stale SDK holds are normal.** Any crash leaves one; release and
   re-acquire once, then get on with it.
+- **The bridge must be the sole writer.** Acquiring the Aura SDK does
+  not lock out other lighting writers. Windows 11 Dynamic Lighting
+  ambient lighting (ASUS's `AacAmbientLighting` HAL) and Armoury
+  Crate's own Aura effect both keep writing in steady state: the
+  symptom is a zone fading through colors, or a strip showing a
+  gradient (greenish ends, blue middle) instead of one solid color,
+  minutes after a correct apply in `last-applied.json`. The record
+  being right and the case being wrong means a second writer, not a
+  bridge bug. Fix: disable ambient lighting
+  (`HKCU\Software\Microsoft\Lighting`, `AmbientLightingEnabled` = 0,
+  or the Settings toggle), set Armoury's effect static/off, and
+  re-assert every 60 s (the default since v0.1.2) so any residual
+  write is overwritten within a minute. The ambient HAL process may
+  still run after disabling — presence is not writing; solid colors
+  held over several minutes are the verification, and only eyes can
+  do it, since the SDK has no color readback.
 
 ## Roadmap
 
