@@ -111,7 +111,7 @@ function ConvertTo-AuraColor([string]$state, [double]$scale) {
     $r = [int][Math]::Round([Convert]::ToInt32($hex.Substring(0,2),16) * $scale)
     $g = [int][Math]::Round([Convert]::ToInt32($hex.Substring(2,2),16) * $scale)
     $b = [int][Math]::Round([Convert]::ToInt32($hex.Substring(4,2),16) * $scale)
-    return ($b -shl 16) -bor ($g -shl 8) -bor $r
+    return ($r -shl 16) -bor ($g -shl 8) -bor $b
 }
 
 # Single instance
